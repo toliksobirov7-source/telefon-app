@@ -1,0 +1,40 @@
+name: Build APK from ZIP
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Fayllarni olish
+        uses: actions/checkout@v4
+
+      - name: ZIP arxivni ochish
+        run: |
+          unzip -q *.zip -d loyiha
+          if [ ! -f loyiha/gradlew ]; then
+            mv loyiha/*/* loyiha/ 2>/dev/null || true
+          fi
+
+      - name: Java 17 o'rnatish
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Gradle ruxsatini berish
+        run: chmod +x loyiha/gradlew
+
+      - name: APK yig'ish
+        working-directory: ./loyiha
+        run: ./gradlew assembleDebug
+
+      - name: Tayyor APK ni saqlash
+        uses: actions/upload-artifact@v4
+        with:
+          name: tayyor-ilova
+          path: loyiha/app/build/outputs/apk/debug/*.apk
